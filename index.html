@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#667eea" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kaza Takip Sistemi" />
+    <title>Kaza Takip Sistemi</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #764ba2;
+            --success: #11998e;
+            --success-light: #38ef7d;
+            --danger: #eb3349;
+            --danger-light: #f45c43;
+            --warning: #f7971e;
+            --bg-primary: #f3f4f8;
+            --bg-secondary: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #8b9dff;
+            --primary-dark: #9b6bcc;
+            --success: #1ed2bf;
+            --success-light: #5fffa8;
+            --danger: #ff4757;
+            --danger-light: #ff6b81;
+            --warning: #f6ad55;
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --text-primary: #eef2f7;
+            --text-secondary: #a0aec0;
+            --border: #2d3748;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            padding: 14px 10px 8px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 6px;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .header-pill {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 14px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 9px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.15em;
+            backdrop-filter: blur(10px);
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.32);
+            transform: scale(1.06);
+        }
+
+        .offline-banner {
+            display: none;
+            background: #2d3748;
+            color: #fef08a;
+            text-align: center;
+            padding: 8px 14px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: 0.88em;
+            font-weight: 600;
+        }
+
+        .offline-banner.show {
+            display: block;
+        }
+
+        .install-banner {
+            display: none;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 10px 16px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .install-banner.show {
+            display: flex;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 18px;
+            font-size: 1.4em;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.2em;
+        }
+
+        .date-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .date-inputs label {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .date-inputs label span {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        input[type="date"],
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            transition: border-color 0.2s;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 9px;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-small {
+            padding: 7px 12px;
+            font-size: 13px;
+            min-height: 36px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.35);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-light) 100%);
+            box-shadow: 0 4px 12px rgba(235, 51, 73, 0.35);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 12px rgba(240, 147, 251, 0.35);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-ghost {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.25em;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.25);
+        }
+
+        .namaz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 14px;
+        }
+
+        .namaz-item {
+            background: var(--bg-primary);
+            padding: 16px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            transition: border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .namaz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .namaz-title {
+            font-size: 1.18em;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .namaz-percent {
+            font-size: 0.9em;
+            color: var(--primary);
+            font-weight: 700;
+            background: var(--bg-secondary);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .namaz-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 0.92em;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-weight: 600;
+        }
+
+        .stat-value {
+            background: var(--bg-secondary);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .stat-value.kalan {
+            color: var(--danger);
+        }
+
+        .stat-value.kilinan {
+            color: var(--success);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--success-light) 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .quick-chip-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            padding: 6px 11px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border-radius: 7px;
+            border: 1px solid var(--primary);
+            background: rgba(102, 126, 234, 0.12);
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .chip-btn.chip-danger {
+            border-color: var(--danger);
+            background: rgba(235, 51, 73, 0.1);
+            color: var(--danger);
+        }
+
+        .chip-btn.chip-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .custom-amount-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .custom-amount-row input {
+            width: 88px;
+            flex-shrink: 0;
+            padding: 7px 9px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .custom-amount-row .btn {
+            flex: 1;
+        }
+
+        .debt-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.82em;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            padding: 4px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .debt-toggle-btn:hover {
+            color: var(--primary);
+        }
+
+        .debt-panel {
+            display: none;
+            background: var(--bg-secondary);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed var(--border);
+        }
+
+        .debt-panel.open {
+            display: block;
+        }
+
+        .oruc-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .oruc-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .oruc-input-group label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.92em;
+        }
+
+        .small-input {
+            width: 90px;
+            padding: 8px;
+        }
+
+        .oruc-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .oruc-stat-card {
+            background: var(--bg-primary);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .oruc-stat-card.kalan {
+            border-left: 4px solid var(--danger);
+        }
+
+        .oruc-stat-card.tutulan {
+            border-left: 4px solid var(--success);
+        }
+
+        .oruc-stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .oruc-stat-value {
+            font-size: 1.9em;
+            font-weight: 700;
+        }
+
+        .oruc-stat-card.kalan .oruc-stat-value {
+            color: var(--danger);
+        }
+
+        .oruc-stat-card.tutulan .oruc-stat-value {
+            color: var(--success);
+        }
+
+        .hint {
+            color: var(--text-secondary);
+            font-size: 0.83em;
+            font-style: italic;
+        }
+
+        .summary-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .summary-card h2 {
+            color: white;
+            border-bottom-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .summary-label {
+            font-size: 0.85em;
+            opacity: 0.92;
+            margin-bottom: 4px;
+        }
+
+        .summary-value {
+            font-size: 1.7em;
+            font-weight: 700;
+        }
+
+        .forecast-box {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .forecast-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .forecast-controls input {
+            width: 72px;
+            padding: 6px 8px;
+            border: none;
+            border-radius: 7px;
+            text-align: center;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1a202c;
+        }
+
+        .forecast-result {
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .notification {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            background: var(--success);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            z-index: 3000;
+            font-weight: 600;
+            display: none;
+            max-width: 90vw;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-16px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.68);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 15px;
+            max-width: 460px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .last-action {
+            font-size: 0.76em;
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .last-action span {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .date-detail-box {
+            background: var(--bg-primary);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .date-detail-item {
+            text-align: center;
+            padding: 8px 14px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border-top: 3px solid var(--primary);
+            min-width: 72px;
+        }
+
+        .date-detail-item .dval {
+            font-size: 1.45em;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .date-detail-item .dlabel {
+            font-size: 0.75em;
+            color: var(--text-secondary);
+        }
+
+        .activity-log {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            padding: 8px 10px;
+            border-radius: 7px;
+            margin-bottom: 6px;
+            font-size: 0.84em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-primary);
+            border-left: 3px solid var(--primary);
+        }
+
+        .log-item.log-add {
+            border-left-color: var(--success);
+        }
+
+        .log-item.log-remove {
+            border-left-color: var(--danger);
+        }
+
+        .log-item.log-oruc {
+            border-left-color: #f5a623;
+        }
+
+        .log-time {
+            color: var(--text-secondary);
+            white-space: nowrap;
+            font-size: 0.88em;
+        }
+
+        .log-empty {
+            text-align: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            padding: 14px;
+            font-size: 0.88em;
+        }
+
+        .section-last-action {
+            font-size: 0.82em;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding: 7px 10px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .sla-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            flex-shrink: 0;
+        }
+
+        .oruc-not-area {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.9em;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 76px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .oruc-not-saved {
+            font-size: 0.78em;
+            color: var(--success);
+            margin-top: 4px;
+            display: none;
+        }
+
+        .toplu-kilinan-box {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toplu-kilinan-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* ── Günlük Çizelge ── */
+        .cz-vakit {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 15px var(--shadow);
+            overflow: hidden;
+        }
+
+        .cz-vakit-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cz-vakit-sayac {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.78em;
+            font-weight: 600;
+        }
+
+        .cz-btn {
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82em;
+            padding: 5px 10px;
+            font-weight: 600;
+        }
+
+        .cz-btn-edit {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .cz-btn-delete {
+            background: rgba(235, 51, 73, 0.75);
+            color: white;
+        }
+
+        .cz-btn-add {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+            color: white;
+            padding: 8px 14px;
+            white-space: nowrap;
+        }
+
+        .cz-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .cz-table thead tr {
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.78em;
+            font-weight: 700;
+        }
+
+        .cz-table thead th {
+            padding: 7px 12px;
+            text-align: left;
+        }
+
+        .cz-row td {
+            padding: 9px 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .cz-row.cz-done .cz-gorev-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        .cz-checkbox {
+            display: none;
+        }
+
+        .cz-checkbox-label {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            background: var(--bg-secondary);
+            cursor: pointer;
+            position: relative;
+            vertical-align: middle;
+        }
+
+        .cz-checkbox:checked+.cz-checkbox-label {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+            border-color: var(--success);
+        }
+
+        .cz-checkbox:checked+.cz-checkbox-label::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 0.85em;
+            font-weight: 700;
+        }
+
+        .cz-row-del {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.9em;
+            padding: 2px 6px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .cz-add-gorev {
+            padding: 10px 12px;
+            display: flex;
+            gap: 8px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+        }
+
+        .cz-history-bar {
+            display: flex;
+            gap: 6px;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .cz-history-day {
+            flex: 1;
+            text-align: center;
+            font-size: 0.72em;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .cz-history-fill-wrap {
+            height: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 3px;
+        }
+
+        .cz-history-fill {
+            width: 100%;
+            background: #ffffff;
+            border-radius: 6px;
+            transition: height 0.3s ease;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.6em;
+            }
+
+            .theme-toggle {
+                position: static;
+                margin-top: 8px;
+            }
+
+            .action-buttons .btn {
+                flex: 1 1 45%;
+                font-size: 13px;
+                padding: 10px 8px;
+            }
+
+            .grid,
+            .namaz-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="notification" id="notification"></div>
+    <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+
+    <!-- Günlük Çizelge Full-Screen Modal -->
+    <div class="modal" id="cizelgeModal" style="align-items:flex-start; overflow-y:auto; padding:0;">
+        <div style="width:100%; min-height:100vh; background: var(--bg-primary); display:flex; flex-direction:column;">
+            <div
+                style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color:white; padding:18px 18px 14px; position:sticky; top:0; z-index:10; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; max-width:620px; margin:0 auto; width:100%;">
+                    <div>
+                        <h2 style="font-size:1.35em; margin:0; font-weight:700;">📋 Günlük Çizelge</h2>
+                        <div style="font-size:0.84em; opacity:0.92; margin-top:3px;" id="cizelgeTarih"></div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button onclick="cizelgeGunlukSifirla()"
+                            style="background:rgba(255,255,255,0.25); border:none; color:white; padding:8px 12px; border-radius:8px; cursor:pointer; font-size:0.84em; font-weight:600;">🔄
+                            Sıfırla</button>
+                        <button onclick="closeCizelge()"
+                            style="background:rgba(255,255,255,0.25); border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:1.25em;">✕</button>
+                    </div>
+                </div>
+                <div style="max-width:620px; margin: 10px auto 0; width:100%;">
+                    <div
+                        style="display:flex; justify-content:space-between; font-size:0.8em; opacity:0.92; margin-bottom:4px;">
+                        <span id="cizelgeSayi">0/0</span>
+                        <span id="cizelgeYuzde">0%</span>
+                    </div>
+                    <div style="height:8px; background:rgba(255,255,255,0.3); border-radius:10px; overflow:hidden;">
+                        <div id="cizelgeProgress"
+                            style="height:100%; background:white; border-radius:10px; transition:width 0.35s ease; width:0%;">
+                        </div>
+                    </div>
+                    <div class="cz-history-bar" id="czHistoryBar"></div>
+                </div>
+            </div>
+            <div style="max-width:620px; margin:0 auto; width:100%; padding:16px;" id="cizelgeBody"></div>
+            <div style="max-width:620px; margin:0 auto; width:100%; padding:0 16px 30px;">
+                <div
+                    style="background:var(--bg-secondary); border-radius:12px; padding:16px; box-shadow: 0 4px 15px var(--shadow);">
+                    <div style="font-weight:700; margin-bottom:10px; color:var(--primary); font-size:0.95em;">➕ Yeni
+                        Vakit Ekle</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="yeniVakitInput" placeholder="Vakit adı (örn: GECE)"
+                            onkeydown="if(event.key==='Enter') vakitEkle()">
+                        <button class="btn" onclick="vakitEkle()" style="white-space:nowrap;">Vakit Ekle</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sıfırlama Modal -->
+    <div class="modal" id="resetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚠️ Verileri Sıfırla</h2>
+                <button class="modal-close" onclick="closeModal('resetModal')">&times;</button>
+            </div>
+            <p style="color: var(--text-secondary); line-height: 1.5;">Hangi verileri sıfırlamak istiyorsunuz? Bu işlem
+                geri alınamaz (önce yedek almanız önerilir).</p>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+                <button class="btn btn-danger" onclick="confirmReset(false)">Sadece Namaz & Oruç Verilerini
+                    Sıfırla</button>
+                <button class="btn btn-danger" onclick="confirmReset(true)" style="opacity:0.9;">Günlük Çizelge Dahil
+                    Her Şeyi Sıfırla</button>
+                <button class="btn btn-ghost" onclick="closeModal('resetModal')">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hızlı Kaza Borcu Ekleme Modal -->
+    <div class="modal" id="quickNamazModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚡ Hızlı Kaza Borcu Ekle</h2>
+                <button class="modal-close" onclick="closeModal('quickNamazModal')">&times;</button>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 12px;">Tüm 5 vakte birden kaç günlük kaza borcu
+                eklensin?</p>
+            <input type="number" id="quickNamazInput" min="1" placeholder="Örn: 30"
+                onkeydown="if(event.key==='Enter') submitQuickNamaz()" />
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn btn-success" onclick="submitQuickNamaz()" style="flex:1;">Ekle</button>
+                <button class="btn btn-ghost" onclick="closeModal('quickNamazModal')" style="flex:1;">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genel Onay / Giriş Modal -->
+    <div class="modal" id="dialogModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="dialogTitle">Onay</h2>
+                <button class="modal-close" onclick="closeDialog(null)">&times;</button>
+            </div>
+            <p id="dialogMessage" style="color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;"></p>
+            <input type="text" id="dialogInput" style="display:none; margin-bottom: 14px;" />
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn btn-success" id="dialogConfirmBtn" style="flex:1;">Onayla</button>
+                <button class="btn btn-ghost" onclick="closeDialog(null)" style="flex:1;">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="offline-banner" id="offlineBanner">📡 Çevrimdışı mod — Verileriniz cihazınızda güvenle kaydediliyor.
+        </div>
+
+        <div class="install-banner" id="installBanner">
+            <span>📲 <strong>Uygulama olarak kur:</strong> Ana ekrana ekleyip internetsiz ve tam ekran
+                kullanabilirsin.</span>
+            <button class="btn btn-success btn-small" id="installBtn">Kur</button>
+        </div>
+
+        <header>
+            <h1>Kaza Takip Sistemi</h1>
+            <div class="header-badges">
+                <span class="header-pill" id="streakBadge">🔥 Seri: 0 gün</span>
+                <span class="header-pill" id="todayBadge">✅ Bugün: 0 vakit</span>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Tema Değiştir">
+                <span id="themeIcon">🌙</span>
+            </button>
+        </header>
+
+        <div class="action-buttons">
+            <button class="btn btn-success" onclick="openQuickNamaz()">⚡ Hızlı Kaza Ekle</button>
+            <button class="btn btn-warning" onclick="openCizelge()">📋 Günlük Çizelge</button>
+            <button class="btn btn-info" onclick="exportData()">💾 Yedek İndir</button>
+            <button class="btn btn-ghost" onclick="triggerImport()">📂 Yedek Yükle</button>
+            <button class="btn btn-danger" onclick="openResetModal()">🔄 Sıfırla</button>
+        </div>
+
+        <div class="grid">
+            <!-- Tarih Aralığı Kartı -->
+            <div class="card">
+                <h2><span class="icon">📅</span> Tarih Aralığı</h2>
+                <div class="date-section">
+                    <div class="date-inputs">
+                        <label>
+                            <span>Başlangıç Tarihi</span>
+                            <input type="date" id="startDate">
+                        </label>
+                        <label>
+                            <span>Bitiş Tarihi</span>
+                            <input type="date" id="endDate">
+                        </label>
+                    </div>
+                    <button class="btn" onclick="hesaplaFark()">Hesapla ve Kazaları Güncelle</button>
+                    <div class="result-box">
+                        Toplam Gün: <span id="toplamGun">0</span>
+                    </div>
+                    <div class="date-detail-box" id="dateDetailBox" style="display:none;">
+                        <div class="date-detail-item">
+                            <div class="dval" id="detailYil">0</div>
+                            <div class="dlabel">Yıl</div>
+                        </div>
+                        <div class="date-detail-item">
+                            <div class="dval" id="detailAy">0</div>
+                            <div class="dlabel">Ay</div>
+                        </div>
+                        <div class="date-detail-item">
+                            <div class="dval" id="detailGun">0</div>
+                            <div class="dlabel">Gün</div>
+                        </div>
+                    </div>
+                    <div class="section-last-action" id="dateLastAction" style="display:none;">
+                        <div class="sla-dot"></div>
+                        <span id="dateLastActionText"></span>
+                    </div>
+                    <p class="hint">Başlangıç tarihi dahil değildir. Tarih güncellediğinizde kılınanlar korunur.</p>
+                </div>
+            </div>
+
+            <!-- Oruç Kartı -->
+            <div class="card">
+                <h2><span class="icon">🌙</span> Oruç Takibi</h2>
+                <div class="oruc-section">
+                    <div class="oruc-input-group">
+                        <label>Gerekli Oruç:</label>
+                        <input type="number" id="orucInput" value="0" class="small-input" min="0">
+                        <button class="btn btn-small" onclick="setOruc()">Ayarla</button>
+                    </div>
+
+                    <div class="oruc-stats">
+                        <div class="oruc-stat-card kalan">
+                            <div class="oruc-stat-label">Kalan</div>
+                            <div class="oruc-stat-value" id="orucKalan">0</div>
+                        </div>
+                        <div class="oruc-stat-card tutulan">
+                            <div class="oruc-stat-label">Tutulan</div>
+                            <div class="oruc-stat-value" id="orucTutulan">0</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="orucProgress" style="width: 0%"></div>
+                    </div>
+
+                    <div class="quick-chip-row">
+                        <button class="chip-btn" onclick="degisOruc(1)">+1 Tut</button>
+                        <button class="chip-btn" onclick="degisOruc(5)">+5 Tut</button>
+                        <button class="chip-btn" onclick="degisOruc(10)">+10 Tut</button>
+                        <button class="chip-btn chip-danger" onclick="degisOruc(-1)">↩ -1 Geri</button>
+                    </div>
+
+                    <div class="custom-amount-row">
+                        <input type="number" id="orucTopluTutInput" min="1" placeholder="Miktar" />
+                        <button class="btn btn-success btn-small" onclick="topluOrucTut(1)">✓ Tutulan Ekle</button>
+                        <button class="btn btn-danger btn-small" onclick="topluOrucTut(-1)">↩ Geri Al</button>
+                    </div>
+
+                    <div class="quick-chip-row">
+                        <span
+                            style="font-size:0.8em; color:var(--text-secondary); align-self:center; font-weight:600;">Kaza
+                            Ekle:</span>
+                        <button class="chip-btn" onclick="quickOruc(7)">+7 Gün</button>
+                        <button class="chip-btn" onclick="quickOruc(30)">+30 Gün</button>
+                        <button class="chip-btn" onclick="quickOruc(60)">+60 Gün</button>
+                    </div>
+
+                    <div class="section-last-action" id="orucLastAction" style="display:none; margin-bottom:0;">
+                        <div class="sla-dot"></div>
+                        <span id="orucLastActionText"></span>
+                    </div>
+
+                    <div>
+                        <label for="orucNot"
+                            style="font-weight: 600; color: var(--text-secondary); font-size: 0.85em; margin-bottom: 5px; display: block;">📝
+                            Notlar</label>
+                        <textarea class="oruc-not-area" id="orucNot"
+                            placeholder="Oruç ile ilgili notlarınızı buraya yazın..."
+                            oninput="orucNotKaydet()"></textarea>
+                        <div class="oruc-not-saved" id="orucNotSaved">✓ Kaydedildi</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Namaz Kartı -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h2><span class="icon">🕋</span> Namaz Takibi</h2>
+            <div class="section-last-action" id="namazLastAction" style="display:none;">
+                <div class="sla-dot"></div>
+                <span id="namazLastActionText"></span>
+            </div>
+
+            <div class="toplu-kilinan-box">
+                <div class="toplu-kilinan-row">
+                    <span style="font-weight: 700; color: var(--text-primary); font-size: 0.92em;">⚡ Tüm Vakitlere Toplu
+                        Kılınan:</span>
+                    <input type="number" id="topluKilinanInput" placeholder="Gün" class="small-input" min="1"
+                        style="width:82px; flex-shrink:0;">
+                    <button class="btn btn-success btn-small" onclick="topluKilinanEkle()">Tümüne Ekle</button>
+                </div>
+                <div class="quick-chip-row">
+                    <button class="chip-btn" onclick="topluKilinanHizli(1)">+1 Gün</button>
+                    <button class="chip-btn" onclick="topluKilinanHizli(3)">+3 Gün</button>
+                    <button class="chip-btn" onclick="topluKilinanHizli(7)">+7 Gün</button>
+                    <button class="chip-btn" onclick="topluKilinanHizli(30)">+30 Gün</button>
+                </div>
+            </div>
+
+            <div class="namaz-grid" id="namazList"></div>
+            <p class="hint" style="margin-top: 12px;">Her vakit kartında istediğiniz miktarı yazıp tek seferde kılındı
+                ekleyebilir veya geri alabilirsiniz. Kaza borcunu elle değiştirmek için kart içindeki "Kaza Düzenle"
+                bölümünü açın.</p>
+        </div>
+
+        <!-- Aktivite Geçmişi -->
+        <div class="card" style="margin-bottom: 20px;">
+            <h2><span class="icon">📋</span> Son İşlemler</h2>
+            <div class="activity-log" id="activityLog">
+                <div class="log-empty">Henüz işlem yapılmadı.</div>
+            </div>
+        </div>
+
+        <!-- Özet Kartı -->
+        <div class="card summary-card">
+            <h2><span class="icon">📊</span> Genel Özet</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Toplam Kalan Namaz</div>
+                    <div class="summary-value" id="toplamKalanNamaz">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Toplam Kılınan Namaz</div>
+                    <div class="summary-value" id="toplamKilinanNamaz">0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Namaz Tamamlanma</div>
+                    <div class="summary-value" id="namazYuzde">0%</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Oruç Tamamlanma</div>
+                    <div class="summary-value" id="orucYuzde">0%</div>
+                </div>
+            </div>
+
+            <!-- Tamamlanan Tam Gün -->
+            <div style="margin-top:16px; background:rgba(255,255,255,0.15); border-radius:12px; padding:14px;">
+                <div style="font-size:0.9em; opacity:0.92; margin-bottom:10px; font-weight:600;">✅ Tamamlanan Gün <span
+                        style="opacity:0.75; font-size:0.85em;">(5 vakit = 1 tam gün)</span></div>
+                <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                    <div class="summary-item" style="min-width:74px; flex:1;">
+                        <div class="summary-label">Tam Gün</div>
+                        <div class="summary-value" id="kilinanTamGun">0</div>
+                    </div>
+                    <div class="summary-item" style="min-width:74px; flex:1;">
+                        <div class="summary-label">Yıl</div>
+                        <div class="summary-value" id="kilinanYil">0</div>
+                    </div>
+                    <div class="summary-item" style="min-width:74px; flex:1;">
+                        <div class="summary-label">Ay</div>
+                        <div class="summary-value" id="kilinanAy">0</div>
+                    </div>
+                    <div class="summary-item" style="min-width:74px; flex:1;">
+                        <div class="summary-label">Gün (kalan)</div>
+                        <div class="summary-value" id="kilinanGunKalan">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tahmini Bitiş Hesaplayıcı -->
+            <div class="forecast-box">
+                <div class="forecast-controls">
+                    <span style="font-weight:700;">🎯 Hedef Hız:</span>
+                    <span>Günde</span>
+                    <input type="number" id="hedefGunlukInput" min="1" max="50" value="1" oninput="updateForecast()" />
+                    <span>günlük kaza (5 vakit) kılarsam:</span>
+                </div>
+                <div class="forecast-result" id="forecastResult">Henüz kalan kaza namazı yok.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vakitler = ['Sabah', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'];
+        const STORAGE_KEY = 'ibadatData';
+        const CIZELGE_KEY = 'gunlukCizelge';
+        const LOG_MAX = 25;
+
+        let namazData = {};
+        let orucKalan = 0;
+        let orucTutulan = 0;
+        let orucGerekli = 0;
+        let activityLog = [];
+        let lastActions = {};
+        let dailyStats = {}; // { 'YYYY-MM-DD': vakitSayisi }
+        let openDebtPanels = {};
+        let dialogResolver = null;
+        let deferredInstallPrompt = null;
+
+        // ─── Yardımcılar ──────────────────────────────────────────────────────────
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getLocalDateKey(date = new Date()) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseLocalDate(yyyyMmDd) {
+            const [y, m, d] = yyyyMmDd.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatDateTime(iso) {
+            if (!iso) return '–';
+            const d = new Date(iso);
+            return d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ─── Sayfa İçi Dialog (alert/confirm/prompt yerine) ───────────────────────
+        function openDialog({ title, message, showInput = false, defaultValue = '', confirmText = 'Onayla', danger = false }) {
+            return new Promise((resolve) => {
+                dialogResolver = resolve;
+                document.getElementById('dialogTitle').textContent = title;
+                document.getElementById('dialogMessage').textContent = message;
+                const inputEl = document.getElementById('dialogInput');
+                if (showInput) {
+                    inputEl.style.display = 'block';
+                    inputEl.value = defaultValue;
+                    setTimeout(() => inputEl.focus(), 50);
+                } else {
+                    inputEl.style.display = 'none';
+                }
+                const btn = document.getElementById('dialogConfirmBtn');
+                btn.textContent = confirmText;
+                btn.className = danger ? 'btn btn-danger' : 'btn btn-success';
+                btn.onclick = () => closeDialog(showInput ? inputEl.value : true);
+                inputEl.onkeydown = (e) => {
+                    if (e.key === 'Enter') closeDialog(inputEl.value);
+                };
+                document.getElementById('dialogModal').classList.add('show');
+            });
+        }
+
+        function closeDialog(result) {
+            document.getElementById('dialogModal').classList.remove('show');
+            if (dialogResolver) {
+                const res = dialogResolver;
+                dialogResolver = null;
+                res(result);
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        // ─── Günlük Seri & Bugün Sayacı ──────────────────────────────────────────
+        function recordDailyActivity(vakitDelta) {
+            const key = getLocalDateKey();
+            dailyStats[key] = Math.max(0, (dailyStats[key] || 0) + vakitDelta);
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            const todayKey = getLocalDateKey();
+            const todayCount = dailyStats[todayKey] || 0;
+            document.getElementById('todayBadge').textContent = `✅ Bugün: ${todayCount} vakit`;
+
+            let streak = 0;
+            const cursor = new Date();
+            // Bugün henüz işlem yoksa dünden başlayarak seriyi say
+            if ((dailyStats[getLocalDateKey(cursor)] || 0) === 0) {
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            while ((dailyStats[getLocalDateKey(cursor)] || 0) > 0) {
+                streak++;
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            document.getElementById('streakBadge').textContent = `🔥 Seri: ${streak} gün`;
+        }
+
+        // ─── Aktivite Logu ────────────────────────────────────────────────────────
+        function addLog(text, type = 'add') {
+            activityLog.unshift({ text, type, time: new Date().toISOString() });
+            if (activityLog.length > LOG_MAX) activityLog = activityLog.slice(0, LOG_MAX);
+            renderLog();
+            saveToStorage();
+        }
+
+        function renderLog() {
+            const el = document.getElementById('activityLog');
+            if (!activityLog.length) {
+                el.innerHTML = '<div class="log-empty">Henüz işlem yapılmadı.</div>';
+                return;
+            }
+            el.innerHTML = activityLog.map((l) => `
+            <div class="log-item log-${escapeHtml(l.type)}">
+                <span class="log-time">${escapeHtml(formatDateTime(l.time))}</span>
+                <span class="log-text">${escapeHtml(l.text)}</span>
+            </div>
+        `).join('');
+        }
+
+        function setLastAction(key, text) {
+            lastActions[key] = { text, time: new Date().toISOString() };
+            saveToStorage();
+            renderLastActions();
+        }
+
+        function renderLastActions() {
+            const namazActs = vakitler.map((v) => lastActions['namaz_' + v]).filter(Boolean);
+            const namazEl = document.getElementById('namazLastAction');
+            if (namazActs.length) {
+                const latest = namazActs.sort((a, b) => new Date(b.time) - new Date(a.time))[0];
+                namazEl.style.display = 'flex';
+                document.getElementById('namazLastActionText').innerHTML =
+                    `Son işlem: <strong>${escapeHtml(latest.text)}</strong> — ${escapeHtml(formatDateTime(latest.time))}`;
+            } else {
+                namazEl.style.display = 'none';
+            }
+
+            const orucEl = document.getElementById('orucLastAction');
+            if (lastActions['oruc']) {
+                orucEl.style.display = 'flex';
+                document.getElementById('orucLastActionText').innerHTML =
+                    `Son işlem: <strong>${escapeHtml(lastActions['oruc'].text)}</strong> — ${escapeHtml(formatDateTime(lastActions['oruc'].time))}`;
+            } else {
+                orucEl.style.display = 'none';
+            }
+
+            const dateEl = document.getElementById('dateLastAction');
+            if (lastActions['tarih']) {
+                dateEl.style.display = 'flex';
+                document.getElementById('dateLastActionText').innerHTML =
+                    `Son güncelleme: <strong>${escapeHtml(lastActions['tarih'].text)}</strong> — ${escapeHtml(formatDateTime(lastActions['tarih'].time))}`;
+            } else {
+                dateEl.style.display = 'none';
+            }
+        }
+
+        // ─── Tema & Bildirim ──────────────────────────────────────────────────────
+        function toggleTheme() {
+            const html = document.documentElement;
+            const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            document.getElementById('themeIcon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('theme', newTheme);
+            showNotification(newTheme === 'dark' ? 'Karanlık mod aktif' : 'Aydınlık mod aktif');
+        }
+
+        let notifTimer = null;
+        function showNotification(message) {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.classList.add('show');
+            clearTimeout(notifTimer);
+            notifTimer = setTimeout(() => notif.classList.remove('show'), 2800);
+        }
+
+        // ─── Sıfırlama & Hızlı Ekleme Modalları ───────────────────────────────────
+        function openResetModal() { document.getElementById('resetModal').classList.add('show'); }
+
+        function confirmReset(includeCizelge) {
+            namazData = {};
+            orucKalan = 0; orucTutulan = 0; orucGerekli = 0;
+            activityLog = []; lastActions = {}; dailyStats = {};
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('toplamGun').textContent = '0';
+            document.getElementById('orucInput').value = '0';
+            document.getElementById('orucNot').value = '';
+            document.getElementById('dateDetailBox').style.display = 'none';
+
+            if (includeCizelge) {
+                cizelgeVakitler = JSON.parse(JSON.stringify(DEFAULT_CIZELGE));
+                cizelgeHistory = {};
+                saveCizelge(getLocalDateKey());
+            }
+
+            renderNamaz();
+            updateOrucDisplay();
+            renderLog();
+            renderLastActions();
+            updateHeaderStats();
+            closeModal('resetModal');
+            saveToStorage();
+            showNotification(includeCizelge ? 'Tüm veriler ve çizelge sıfırlandı!' : 'Namaz ve oruç verileri sıfırlandı!');
+        }
+
+        function openQuickNamaz() {
+            document.getElementById('quickNamazInput').value = '';
+            document.getElementById('quickNamazModal').classList.add('show');
+            setTimeout(() => document.getElementById('quickNamazInput').focus(), 50);
+        }
+
+        function submitQuickNamaz() {
+            const val = parseInt(document.getElementById('quickNamazInput').value, 10) || 0;
+            if (val <= 0) {
+                showNotification('Lütfen 1 veya daha büyük bir sayı girin!');
+                return;
+            }
+            vakitler.forEach((v) => {
+                if (!namazData[v]) namazData[v] = { kalan: 0, kilinan: 0 };
+                namazData[v].kalan += val;
+            });
+            addLog(`Tüm vakitlere +${val} günlük kaza borcu eklendi`, 'add');
+            vakitler.forEach((v) => setLastAction('namaz_' + v, `Hızlı +${val} kaza`));
+            renderNamaz();
+            closeModal('quickNamazModal');
+            showNotification(`Tüm vakitlere ${val} günlük kaza eklendi!`);
+        }
+
+        // ─── Namaz İşlemleri (Tek Vakit + Toplu) ──────────────────────────────────
+        function applyNamazKilinan(vakit, delta) {
+            if (!namazData[vakit]) namazData[vakit] = { kalan: 0, kilinan: 0 };
+
+            if (delta > 0) {
+                namazData[vakit].kilinan += delta;
+                const dusulen = Math.min(delta, namazData[vakit].kalan);
+                namazData[vakit].kalan -= dusulen;
+                recordDailyActivity(delta);
+                addLog(`${vakit}: +${delta} kılındı (Kılınan: ${namazData[vakit].kilinan}, Kalan: ${namazData[vakit].kalan})`, 'add');
+                setLastAction('namaz_' + vakit, `+${delta} kılındı`);
+                showNotification(`${vakit}: +${delta} kılındı! ✓`);
+            } else if (delta < 0) {
+                const geri = Math.min(Math.abs(delta), namazData[vakit].kilinan);
+                if (geri <= 0) {
+                    showNotification(`${vakit} için geri alınacak kılınan yok!`);
+                    return;
+                }
+                namazData[vakit].kilinan -= geri;
+                namazData[vakit].kalan += geri;
+                recordDailyActivity(-geri);
+                addLog(`${vakit}: −${geri} kılınan geri alındı (Kalan: ${namazData[vakit].kalan})`, 'remove');
+                setLastAction('namaz_' + vakit, `−${geri} geri alındı`);
+                showNotification(`${vakit}: ${geri} kılınan geri alındı`);
+            }
+            renderNamaz();
+        }
+
+        function vakitOzelKilinan(vakit, sign) {
+            const input = document.getElementById(`${vakit}-kilinan-input`);
+            const val = parseInt(input?.value, 10) || 0;
+            if (val <= 0) {
+                showNotification('Geçerli bir miktar girin!');
+                return;
+            }
+            input.value = '';
+            applyNamazKilinan(vakit, sign * val);
+        }
+
+        function ekstraKaza(vakit, islem) {
+            const el = document.getElementById(`${vakit}-ekle`);
+            const val = parseInt(el?.value, 10) || 0;
+            if (val <= 0) {
+                showNotification('Geçerli bir miktar girin!');
+                return;
+            }
+            if (!namazData[vakit]) namazData[vakit] = { kalan: 0, kilinan: 0 };
+
+            if (islem === 'ekle') {
+                namazData[vakit].kalan += val;
+                addLog(`${vakit}: +${val} kaza borcu eklendi (Kalan: ${namazData[vakit].kalan})`, 'add');
+                setLastAction('namaz_' + vakit, `+${val} kaza eklendi`);
+                showNotification(`${vakit}: +${val} kaza borcu eklendi!`);
+            } else {
+                const cikarilan = Math.min(val, namazData[vakit].kalan);
+                namazData[vakit].kalan -= cikarilan;
+                addLog(`${vakit}: −${cikarilan} kaza borcu çıkarıldı (Kalan: ${namazData[vakit].kalan})`, 'remove');
+                setLastAction('namaz_' + vakit, `−${cikarilan} kaza çıkarıldı`);
+                showNotification(`${vakit}: ${cikarilan} kaza borcu çıkarıldı!`);
+            }
+            el.value = '';
+            renderNamaz();
+        }
+
+        function toggleDebtPanel(vakit) {
+            openDebtPanels[vakit] = !openDebtPanels[vakit];
+            const panel = document.getElementById(`debt-panel-${vakit}`);
+            if (panel) panel.classList.toggle('open', openDebtPanels[vakit]);
+        }
+
+        function topluKilinanEkle() {
+            const el = document.getElementById('topluKilinanInput');
+            const val = parseInt(el.value, 10) || 0;
+            if (val <= 0) {
+                showNotification('Geçerli bir gün sayısı girin!');
+                return;
+            }
+            _topluKilinanUygula(val);
+            el.value = '';
+        }
+
+        function topluKilinanHizli(days) {
+            _topluKilinanUygula(days);
+        }
+
+        function _topluKilinanUygula(days) {
+            vakitler.forEach((v) => {
+                if (!namazData[v]) namazData[v] = { kalan: 0, kilinan: 0 };
+                namazData[v].kilinan += days;
+                const azalt = Math.min(days, namazData[v].kalan);
+                namazData[v].kalan -= azalt;
+            });
+            recordDailyActivity(days * vakitler.length);
+            addLog(`Tüm vakitlere +${days} günlük kılınan eklendi`, 'add');
+            vakitler.forEach((v) => setLastAction('namaz_' + v, `Toplu +${days} kılınan`));
+            renderNamaz();
+            showNotification(`Tüm vakitlere ${days} günlük kılınan eklendi! ✓`);
+        }
+
+        function renderNamaz() {
+            const container = document.getElementById('namazList');
+            container.innerHTML = '';
+
+            vakitler.forEach((v) => {
+                if (!namazData[v]) namazData[v] = { kalan: 0, kilinan: 0 };
+
+                const item = document.createElement('div');
+                item.className = 'namaz-item';
+
+                const toplam = namazData[v].kalan + namazData[v].kilinan;
+                const progress = toplam > 0 ? Math.round((namazData[v].kilinan / toplam) * 100) : 0;
+                const lastAct = lastActions['namaz_' + v];
+                const lastActHtml = lastAct
+                    ? `<div class="last-action">Son: <span>${escapeHtml(lastAct.text)}</span> — ${escapeHtml(formatDateTime(lastAct.time))}</div>`
+                    : '';
+
+                item.innerHTML = `
+                <div class="namaz-header">
+                    <div class="namaz-title">${v}</div>
+                    <div class="namaz-percent">${progress}%</div>
+                </div>
+                <div class="namaz-stats">
+                    <div class="stat">
+                        <span class="stat-label">Kalan:</span>
+                        <span class="stat-value kalan">${namazData[v].kalan}</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Kılınan:</span>
+                        <span class="stat-value kilinan">${namazData[v].kilinan}</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${progress}%"></div>
+                </div>
+                <div class="quick-chip-row">
+                    <button class="chip-btn" onclick="applyNamazKilinan('${v}', 1)">+1 Kıl</button>
+                    <button class="chip-btn" onclick="applyNamazKilinan('${v}', 5)">+5 Kıl</button>
+                    <button class="chip-btn" onclick="applyNamazKilinan('${v}', 10)">+10 Kıl</button>
+                    <button class="chip-btn chip-danger" onclick="applyNamazKilinan('${v}', -1)">↩ -1</button>
+                </div>
+                <div class="custom-amount-row">
+                    <input type="number" id="${v}-kilinan-input" placeholder="Adet" min="1" onkeydown="if(event.key==='Enter') vakitOzelKilinan('${v}', 1)">
+                    <button class="btn btn-success btn-small" onclick="vakitOzelKilinan('${v}', 1)">Kılındı Ekle</button>
+                    <button class="btn btn-danger btn-small" onclick="vakitOzelKilinan('${v}', -1)">Kılınan çıkar</button>
+                </div>
+                <button class="debt-toggle-btn" onclick="toggleDebtPanel('${v}')">⚙️ Kaza Düzenle (Ekle / Çıkar)</button>
+                <div class="debt-panel ${openDebtPanels[v] ? 'open' : ''}" id="debt-panel-${v}">
+                    <div class="custom-amount-row">
+                        <input type="number" id="${v}-ekle" placeholder="Kaza" min="1" onkeydown="if(event.key==='Enter') ekstraKaza('${v}', 'ekle')">
+                        <button class="btn btn-small" onclick="ekstraKaza('${v}', 'ekle')">+ Kaza Ekle</button>
+                        <button class="btn btn-danger btn-small" onclick="ekstraKaza('${v}', 'cikar')">− Kaza Çıkar</button>
+                    </div>
+                </div>
+                ${lastActHtml}
+            `;
+                container.appendChild(item);
+            });
+
+            updateSummary();
+            saveToStorage();
+        }
+
+        // ─── Oruç İşlemleri ───────────────────────────────────────────────────────
+        function setOruc() {
+            const inputVal = parseInt(document.getElementById('orucInput').value, 10) || 0;
+            orucGerekli = Math.max(0, inputVal);
+            orucKalan = orucGerekli - orucTutulan;
+            if (orucKalan < 0) {
+                orucTutulan = orucGerekli;
+                orucKalan = 0;
+            }
+            updateOrucDisplay();
+            addLog(`Gerekli oruç ${orucGerekli} olarak ayarlandı`, 'oruc');
+            setLastAction('oruc', `Gerekli oruç ${orucGerekli} ayarlandı`);
+            showNotification('Oruç sayısı güncellendi!');
+        }
+
+        function quickOruc(days) {
+            orucGerekli += days;
+            orucKalan += days;
+            document.getElementById('orucInput').value = orucGerekli;
+            updateOrucDisplay();
+            addLog(`+${days} günlük oruç borcu eklendi (Toplam: ${orucGerekli})`, 'oruc');
+            setLastAction('oruc', `+${days} günlük kaza eklendi`);
+            showNotification(`${days} günlük oruç borcu eklendi!`);
+        }
+
+        function degisOruc(amount) {
+            if (amount > 0) {
+                const tutulan = orucKalan > 0 ? Math.min(amount, orucKalan) : amount;
+                if (orucKalan <= 0) {
+                    orucGerekli += amount;
+                    document.getElementById('orucInput').value = orucGerekli;
+                } else {
+                    orucKalan -= tutulan;
+                }
+                orucTutulan += tutulan;
+                addLog(`+${tutulan} oruç tutuldu (Kalan: ${orucKalan})`, 'oruc');
+                setLastAction('oruc', `+${tutulan} oruç tutuldu`);
+                showNotification(`+${tutulan} oruç tutuldu! 🌙`);
+            } else if (amount < 0) {
+                const geri = Math.min(Math.abs(amount), orucTutulan);
+                if (geri <= 0) {
+                    showNotification('Geri alınacak tutulan oruç yok!');
+                    return;
+                }
+                orucTutulan -= geri;
+                orucKalan += geri;
+                addLog(`−${geri} oruç geri alındı (Tutulan: ${orucTutulan})`, 'remove');
+                setLastAction('oruc', `−${geri} oruç geri alındı`);
+                showNotification(`${geri} oruç geri alındı`);
+            }
+            updateOrucDisplay();
+        }
+
+        function topluOrucTut(sign) {
+            const input = document.getElementById('orucTopluTutInput');
+            const val = parseInt(input.value, 10) || 0;
+            if (val <= 0) {
+                showNotification('Geçerli bir oruç sayısı girin!');
+                return;
+            }
+            input.value = '';
+            degisOruc(sign * val);
+        }
+
+        function updateOrucDisplay() {
+            document.getElementById('orucTutulan').textContent = orucTutulan;
+            document.getElementById('orucKalan').textContent = orucKalan;
+            const toplam = orucKalan + orucTutulan;
+            const progress = toplam > 0 ? (orucTutulan / toplam) * 100 : 0;
+            document.getElementById('orucProgress').style.width = `${progress}%`;
+            updateSummary();
+            saveToStorage();
+        }
+
+        let orucNotTimer = null;
+        function orucNotKaydet() {
+            clearTimeout(orucNotTimer);
+            orucNotTimer = setTimeout(() => {
+                saveToStorage();
+                const saved = document.getElementById('orucNotSaved');
+                saved.style.display = 'block';
+                setTimeout(() => { saved.style.display = 'none'; }, 1800);
+            }, 600);
+        }
+
+        // ─── Özet & Tahmini Bitiş ─────────────────────────────────────────────────
+        function updateSummary() {
+            let toplamKalan = 0;
+            let toplamKilinan = 0;
+            vakitler.forEach((v) => {
+                if (namazData[v]) {
+                    toplamKalan += namazData[v].kalan;
+                    toplamKilinan += namazData[v].kilinan;
+                }
+            });
+
+            document.getElementById('toplamKalanNamaz').textContent = toplamKalan;
+            document.getElementById('toplamKilinanNamaz').textContent = toplamKilinan;
+
+            const toplam = toplamKalan + toplamKilinan;
+            const namazYuzde = toplam > 0 ? Math.round((toplamKilinan / toplam) * 100) : 0;
+            document.getElementById('namazYuzde').textContent = `${namazYuzde}%`;
+
+            const orucToplam = orucKalan + orucTutulan;
+            const orucYuzde = orucToplam > 0 ? Math.round((orucTutulan / orucToplam) * 100) : 0;
+            document.getElementById('orucYuzde').textContent = `${orucYuzde}%`;
+
+            const tamGun = Math.floor(toplamKilinan / 5);
+            const yil = Math.floor(tamGun / 365);
+            const ay = Math.floor((tamGun % 365) / 30);
+            const gun = (tamGun % 365) % 30;
+
+            document.getElementById('kilinanTamGun').textContent = tamGun;
+            document.getElementById('kilinanYil').textContent = yil;
+            document.getElementById('kilinanAy').textContent = ay;
+            document.getElementById('kilinanGunKalan').textContent = gun;
+
+            updateForecast(toplamKalan);
+        }
+
+        function updateForecast(kalanParam) {
+            let toplamKalan = typeof kalanParam === 'number' ? kalanParam : 0;
+            if (typeof kalanParam !== 'number') {
+                vakitler.forEach((v) => {
+                    if (namazData[v]) toplamKalan += namazData[v].kalan;
+                });
+            }
+
+            const hedefInput = document.getElementById('hedefGunlukInput');
+            const gunlukHedef = Math.max(1, parseInt(hedefInput.value, 10) || 1);
+            localStorage.setItem('hedefGunluk', String(gunlukHedef));
+
+            const resEl = document.getElementById('forecastResult');
+            if (toplamKalan <= 0) {
+                resEl.textContent = '🎉 Kalan kaza namazı borcunuz görünmüyor.';
+                return;
+            }
+
+            const gunlukVakit = gunlukHedef * 5;
+            const gerekenGun = Math.ceil(toplamKalan / gunlukVakit);
+            const yil = Math.floor(gerekenGun / 365);
+            const ay = Math.floor((gerekenGun % 365) / 30);
+            const gun = (gerekenGun % 365) % 30;
+
+            const bitisTarihi = new Date();
+            bitisTarihi.setDate(bitisTarihi.getDate() + gerekenGun);
+
+            const parcalar = [];
+            if (yil > 0) parcalar.push(`${yil} yıl`);
+            if (ay > 0) parcalar.push(`${ay} ay`);
+            if (gun > 0 || parcalar.length === 0) parcalar.push(`${gun} gün`);
+
+            resEl.innerHTML = `Yaklaşık <strong>${gerekenGun} gün</strong> (${parcalar.join(' ')}) içinde tamamlanır • Tahmini bitiş: <strong>${bitisTarihi.toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' })}</strong>`;
+        }
+
+        // ─── Tarih Hesaplama (DST / Saat Dilimi Hatasız) ─────────────────────────
+        function showDateDetail(startDate, endDate) {
+            document.getElementById('dateDetailBox').style.display = 'flex';
+            let yil = endDate.getFullYear() - startDate.getFullYear();
+            let ay = endDate.getMonth() - startDate.getMonth();
+            let gun = endDate.getDate() - startDate.getDate();
+            if (gun < 0) {
+                ay--;
+                gun += new Date(endDate.getFullYear(), endDate.getMonth(), 0).getDate();
+            }
+            if (ay < 0) {
+                yil--;
+                ay += 12;
+            }
+            document.getElementById('detailYil').textContent = yil;
+            document.getElementById('detailAy').textContent = ay;
+            document.getElementById('detailGun').textContent = gun;
+        }
+
+        function hesaplaFark() {
+            const sVal = document.getElementById('startDate').value;
+            const eVal = document.getElementById('endDate').value;
+            if (!sVal || !eVal) {
+                showNotification('Lütfen başlangıç ve bitiş tarihini seçin!');
+                return;
+            }
+
+            const s = parseLocalDate(sVal);
+            const e = parseLocalDate(eVal);
+            if (e < s) {
+                showNotification('Bitiş tarihi başlangıçtan küçük olamaz!');
+                return;
+            }
+
+            const diff = Math.round((e - s) / (1000 * 60 * 60 * 24));
+            document.getElementById('toplamGun').textContent = diff;
+            showDateDetail(s, e);
+
+            vakitler.forEach((v) => {
+                if (!namazData[v]) namazData[v] = { kalan: 0, kilinan: 0 };
+                namazData[v].kalan = Math.max(0, diff - namazData[v].kilinan);
+            });
+
+            const logText = `${sVal} → ${eVal} (${diff} gün)`;
+            addLog(`Tarih aralığı güncellendi: ${logText}`, 'add');
+            setLastAction('tarih', logText);
+            renderNamaz();
+            showNotification('Tarih aralığı ve borçlar güncellendi!');
+        }
+
+        // ─── Tam Yedek İndirme & Yükleme ──────────────────────────────────────────
+        function saveToStorage() {
+            const data = {
+                namazData,
+                orucKalan,
+                orucTutulan,
+                orucGerekli,
+                activityLog,
+                lastActions,
+                dailyStats,
+                orucNot: document.getElementById('orucNot').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+            try {
+                const data = JSON.parse(saved);
+                namazData = data.namazData || {};
+                orucKalan = data.orucKalan || 0;
+                orucTutulan = data.orucTutulan || 0;
+                orucGerekli = data.orucGerekli || 0;
+                activityLog = data.activityLog || [];
+                lastActions = data.lastActions || {};
+                dailyStats = data.dailyStats || {};
+
+                document.getElementById('startDate').value = data.startDate || '';
+                document.getElementById('endDate').value = data.endDate || '';
+                document.getElementById('orucNot').value = data.orucNot || '';
+                document.getElementById('orucInput').value = orucGerekli;
+
+                if (data.startDate && data.endDate) {
+                    const s = parseLocalDate(data.startDate);
+                    const e = parseLocalDate(data.endDate);
+                    const diff = Math.round((e - s) / (1000 * 60 * 60 * 24));
+                    document.getElementById('toplamGun').textContent = diff;
+                    showDateDetail(s, e);
+                }
+            } catch (err) {
+                console.error('Kayıtlı veri okunamadı:', err);
+            }
+        }
+
+        function exportData() {
+            loadCizelge();
+            const cizelgeRaw = localStorage.getItem(CIZELGE_KEY);
+            const data = {
+                version: 2,
+                exportDate: new Date().toISOString(),
+                theme: localStorage.getItem('theme') || 'light',
+                hedefGunluk: parseInt(localStorage.getItem('hedefGunluk') || '1', 10),
+                ibadatData: {
+                    namazData,
+                    orucKalan,
+                    orucTutulan,
+                    orucGerekli,
+                    activityLog,
+                    lastActions,
+                    dailyStats,
+                    orucNot: document.getElementById('orucNot').value,
+                    startDate: document.getElementById('startDate').value,
+                    endDate: document.getElementById('endDate').value
+                },
+                gunlukCizelge: cizelgeRaw ? JSON.parse(cizelgeRaw) : null
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `takip-yedek-${getLocalDateKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Tüm veriler (çizelge ve notlar dahil) indirildi!');
+        }
+
+        function triggerImport() {
+            const input = document.getElementById('importFileInput');
+            input.value = '';
+            input.click();
+        }
+
+        document.getElementById('importFileInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const payload = parsed.ibadatData ? parsed.ibadatData : parsed;
+
+                if (!payload || typeof payload !== 'object' || (!payload.namazData && typeof payload.orucKalan === 'undefined')) {
+                    showNotification('Geçersiz yedek dosyası!');
+                    return;
+                }
+
+                let kilinanToplam = 0;
+                vakitler.forEach((v) => {
+                    if (payload.namazData && payload.namazData[v]) {
+                        kilinanToplam += payload.namazData[v].kilinan || 0;
+                    }
+                });
+
+                const onay = await openDialog({
+                    title: '📂 Yedek Dosyasını Yükle',
+                    message: `Bu yedekte toplam ${kilinanToplam} kılınan namaz ve ${payload.orucTutulan || 0} tutulan oruç kaydı var. Mevcut verilerin üzerine yazılsın mı?`,
+                    confirmText: 'Evet, Yükle'
+                });
+
+                if (!onay) return;
+
+                namazData = payload.namazData || {};
+                orucKalan = payload.orucKalan || 0;
+                orucTutulan = payload.orucTutulan || 0;
+                orucGerekli = payload.orucGerekli || 0;
+                activityLog = payload.activityLog || [];
+                lastActions = payload.lastActions || {};
+                dailyStats = payload.dailyStats || {};
+
+                document.getElementById('orucNot').value = payload.orucNot || '';
+                document.getElementById('orucInput').value = orucGerekli;
+                document.getElementById('startDate').value = payload.startDate || '';
+                document.getElementById('endDate').value = payload.endDate || '';
+
+                if (payload.startDate && payload.endDate) {
+                    const s = parseLocalDate(payload.startDate);
+                    const e = parseLocalDate(payload.endDate);
+                    const diff = Math.round((e - s) / (1000 * 60 * 60 * 24));
+                    document.getElementById('toplamGun').textContent = diff;
+                    showDateDetail(s, e);
+                } else {
+                    document.getElementById('toplamGun').textContent = '0';
+                    document.getElementById('dateDetailBox').style.display = 'none';
+                }
+
+                if (parsed.gunlukCizelge) {
+                    localStorage.setItem(CIZELGE_KEY, JSON.stringify(parsed.gunlukCizelge));
+                    loadCizelge();
+                }
+
+                if (parsed.hedefGunluk) {
+                    document.getElementById('hedefGunlukInput').value = parsed.hedefGunluk;
+                    localStorage.setItem('hedefGunluk', String(parsed.hedefGunluk));
+                }
+
+                saveToStorage();
+                renderNamaz();
+                updateOrucDisplay();
+                renderLog();
+                renderLastActions();
+                updateHeaderStats();
+                showNotification('Yedek başarıyla geri yüklendi! ✓');
+            } catch (err) {
+                console.error(err);
+                showNotification('Dosya okunamadı veya bozuk!');
+            }
+        });
+
+        // ─── Günlük Çizelge ───────────────────────────────────────────────────────
+        let cizelgeVakitler = [];
+        let cizelgeHistory = {}; // { 'YYYY-MM-DD': yuzde }
+
+        const DEFAULT_CIZELGE = [
+            {
+                id: 'sabah', isim: 'SABAH', icon: '🌅', gorevler: [
+                    { id: 'g1', isim: '1 Vakit Namaz', tamamlandi: false },
+                    { id: 'g2', isim: 'Bir Günlük Namaz', tamamlandi: false },
+                    { id: 'g3', isim: "2 Sayfa Kur'anı Kerim", tamamlandi: false }
+                ]
+            },
+            {
+                id: 'ogle', isim: 'ÖĞLE', icon: '☀️', gorevler: [
+                    { id: 'g4', isim: '1 Vakit Namaz', tamamlandi: false },
+                    { id: 'g5', isim: "Bir Cüz Kur'anı Kerim", tamamlandi: false }
+                ]
+            },
+            {
+                id: 'ikindi', isim: 'İKİNDİ', icon: '🌤️', gorevler: [
+                    { id: 'g6', isim: '1 Vakit Namaz', tamamlandi: false },
+                    { id: 'g7', isim: '10 Sayfa Cevşen', tamamlandi: false },
+                    { id: 'g8', isim: '10 Sayfa Risale-i Nur', tamamlandi: false }
+                ]
+            },
+            {
+                id: 'aksam', isim: 'AKŞAM', icon: '🌇', gorevler: [
+                    { id: 'g9', isim: '1 Vakit Namaz', tamamlandi: false }
+                ]
+            },
+            {
+                id: 'yatsi', isim: 'YATSI', icon: '🌙', gorevler: [
+                    { id: 'g10', isim: '1 Vakit Namaz', tamamlandi: false },
+                    { id: 'g11', isim: 'Bir Günlük Namaz', tamamlandi: false }
+                ]
+            },
+            {
+                id: 'uyumadan', isim: 'UYUMADAN ÖNCE', icon: '😴', gorevler: [
+                    { id: 'g12', isim: 'MÜLK Sûresi', tamamlandi: false },
+                    { id: 'g13', isim: 'Secde Sûresi', tamamlandi: false },
+                    { id: 'g14', isim: 'Bir Günlük Namaz', tamamlandi: false }
+                ]
+            }
+        ];
+
+        function calcCizelgePercent(vakitlerArr) {
+            const tamamlanan = vakitlerArr.reduce((acc, v) => acc + v.gorevler.filter((g) => g.tamamlandi).length, 0);
+            const toplam = vakitlerArr.reduce((acc, v) => acc + v.gorevler.length, 0);
+            return toplam > 0 ? Math.round((tamamlanan / toplam) * 100) : 0;
+        }
+
+        function loadCizelge() {
+            const today = getLocalDateKey();
+            const saved = localStorage.getItem(CIZELGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    cizelgeVakitler = data.vakitler || JSON.parse(JSON.stringify(DEFAULT_CIZELGE));
+                    cizelgeHistory = data.history || {};
+                    if (data.lastDate && data.lastDate !== today) {
+                        cizelgeHistory[data.lastDate] = calcCizelgePercent(cizelgeVakitler);
+                        cizelgeVakitler.forEach((v) => v.gorevler.forEach((g) => { g.tamamlandi = false; }));
+                        saveCizelge(today);
+                    }
+                } catch {
+                    cizelgeVakitler = JSON.parse(JSON.stringify(DEFAULT_CIZELGE));
+                    cizelgeHistory = {};
+                    saveCizelge(today);
+                }
+            } else {
+                cizelgeVakitler = JSON.parse(JSON.stringify(DEFAULT_CIZELGE));
+                cizelgeHistory = {};
+                saveCizelge(today);
+            }
+        }
+
+        function saveCizelge(dateStr) {
+            const today = dateStr || getLocalDateKey();
+            cizelgeHistory[today] = calcCizelgePercent(cizelgeVakitler);
+            localStorage.setItem(CIZELGE_KEY, JSON.stringify({
+                vakitler: cizelgeVakitler,
+                lastDate: today,
+                history: cizelgeHistory
+            }));
+        }
+
+        function genId() {
+            return 'id_' + Math.random().toString(36).slice(2, 11);
+        }
+
+        function openCizelge() {
+            loadCizelge();
+            renderCizelge();
+            document.getElementById('cizelgeModal').classList.add('show');
+        }
+
+        function closeCizelge() {
+            document.getElementById('cizelgeModal').classList.remove('show');
+        }
+
+        function renderCizelgeHistory() {
+            const bar = document.getElementById('czHistoryBar');
+            const days = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = getLocalDateKey(d);
+                const pct = cizelgeHistory[key] || 0;
+                const label = d.toLocaleDateString('tr-TR', { weekday: 'short' });
+                days.push(`
+                <div class="cz-history-day" title="${key}: %${pct}">
+                    <div class="cz-history-fill-wrap">
+                        <div class="cz-history-fill" style="height:${pct}%"></div>
+                    </div>
+                    <div>${label}</div>
+                </div>
+            `);
+            }
+            bar.innerHTML = days.join('');
+        }
+
+        function renderCizelge() {
+            const container = document.getElementById('cizelgeBody');
+            const tamamlanan = cizelgeVakitler.reduce((acc, v) => acc + v.gorevler.filter((g) => g.tamamlandi).length, 0);
+            const toplam = cizelgeVakitler.reduce((acc, v) => acc + v.gorevler.length, 0);
+            const yuzde = toplam > 0 ? Math.round((tamamlanan / toplam) * 100) : 0;
+
+            document.getElementById('cizelgeProgress').style.width = `${yuzde}%`;
+            document.getElementById('cizelgeYuzde').textContent = `${yuzde}%`;
+            document.getElementById('cizelgeSayi').textContent = `${tamamlanan}/${toplam}`;
+            renderCizelgeHistory();
+
+            container.innerHTML = cizelgeVakitler.map((vakit, vi) => {
+                const vt = vakit.gorevler.filter((g) => g.tamamlandi).length;
+                const vtop = vakit.gorevler.length;
+                return `
+            <div class="cz-vakit" id="vakit_${escapeHtml(vakit.id)}">
+                <div class="cz-vakit-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span>${escapeHtml(vakit.icon || '🕐')}</span>
+                        <span style="font-weight:700; font-size:0.95em;">${escapeHtml(vakit.isim)}</span>
+                        <span class="cz-vakit-sayac">${vt}/${vtop}</span>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <button class="cz-btn cz-btn-edit" onclick="vakitIsimDuzenle(${vi})" title="Vakit adını düzenle">✏️</button>
+                        <button class="cz-btn cz-btn-delete" onclick="vakitSil(${vi})" title="Vakit sil">🗑️</button>
+                    </div>
+                </div>
+                <table class="cz-table">
+                    <thead>
+                        <tr>
+                            <th style="width:76%;">GÖREVLER</th>
+                            <th style="width:24%; text-align:center;">KONTROL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${vakit.gorevler.map((g, gi) => `
+                        <tr class="cz-row ${g.tamamlandi ? 'cz-done' : ''}">
+                            <td><span class="cz-gorev-text">${escapeHtml(g.isim)}</span></td>
+                            <td style="text-align:center; white-space:nowrap;">
+                                <input type="checkbox" class="cz-checkbox" ${g.tamamlandi ? 'checked' : ''} onchange="gorevToggle(${vi}, ${gi})" id="cb_${escapeHtml(g.id)}">
+                                <label for="cb_${escapeHtml(g.id)}" class="cz-checkbox-label"></label>
+                                <button class="cz-row-del" onclick="gorevSil(${vi}, ${gi})" title="Görevi sil">✕</button>
+                            </td>
+                        </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="cz-add-gorev">
+                    <input type="text" id="gorevInput_${escapeHtml(vakit.id)}" placeholder="Yeni görev ekle..." onkeydown="if(event.key==='Enter') gorevEkle(${vi})">
+                    <button class="cz-btn cz-btn-add" onclick="gorevEkle(${vi})">+ Ekle</button>
+                </div>
+            </div>
+            `;
+            }).join('');
+        }
+
+        function gorevToggle(vi, gi) {
+            cizelgeVakitler[vi].gorevler[gi].tamamlandi = !cizelgeVakitler[vi].gorevler[gi].tamamlandi;
+            saveCizelge();
+            renderCizelge();
+        }
+
+        function gorevEkle(vi) {
+            const inputId = 'gorevInput_' + cizelgeVakitler[vi].id;
+            const input = document.getElementById(inputId);
+            const isim = input.value.trim();
+            if (!isim) return;
+            cizelgeVakitler[vi].gorevler.push({ id: genId(), isim, tamamlandi: false });
+            saveCizelge();
+            renderCizelge();
+            const newInput = document.getElementById(inputId);
+            if (newInput) newInput.focus();
+        }
+
+        async function gorevSil(vi, gi) {
+            const onay = await openDialog({
+                title: 'Görevi Sil',
+                message: `"${cizelgeVakitler[vi].gorevler[gi].isim}" görevi silinsin mi?`,
+                confirmText: 'Sil',
+                danger: true
+            });
+            if (!onay) return;
+            cizelgeVakitler[vi].gorevler.splice(gi, 1);
+            saveCizelge();
+            renderCizelge();
+        }
+
+        function vakitEkle() {
+            const input = document.getElementById('yeniVakitInput');
+            const isim = input.value.trim().toUpperCase();
+            if (!isim) return;
+            cizelgeVakitler.push({ id: genId(), isim, icon: '🕐', gorevler: [] });
+            input.value = '';
+            saveCizelge();
+            renderCizelge();
+            showNotification(`${isim} vakti eklendi!`);
+        }
+
+        async function vakitSil(vi) {
+            const onay = await openDialog({
+                title: 'Vakti Sil',
+                message: `"${cizelgeVakitler[vi].isim}" vakti ve içindeki tüm görevler silinsin mi?`,
+                confirmText: 'Sil',
+                danger: true
+            });
+            if (!onay) return;
+            cizelgeVakitler.splice(vi, 1);
+            saveCizelge();
+            renderCizelge();
+        }
+
+        async function vakitIsimDuzenle(vi) {
+            const yeni = await openDialog({
+                title: 'Vakit Adını Düzenle',
+                message: 'Yeni vakit adını girin:',
+                showInput: true,
+                defaultValue: cizelgeVakitler[vi].isim,
+                confirmText: 'Kaydet'
+            });
+            if (yeni && yeni.trim()) {
+                cizelgeVakitler[vi].isim = yeni.trim().toUpperCase();
+                saveCizelge();
+                renderCizelge();
+            }
+        }
+
+        async function cizelgeGunlukSifirla() {
+            const onay = await openDialog({
+                title: 'Çizelgeyi Sıfırla',
+                message: 'Bugünkü tüm işaretler kaldırılsın mı?',
+                confirmText: 'Sıfırla',
+                danger: true
+            });
+            if (!onay) return;
+            cizelgeVakitler.forEach((v) => v.gorevler.forEach((g) => { g.tamamlandi = false; }));
+            saveCizelge();
+            renderCizelge();
+            showNotification('Çizelge sıfırlandı!');
+        }
+
+        // ─── PWA & Çevrimdışı Durum ──────────────────────────────────────────────
+        function updateOnlineStatus() {
+            document.getElementById('offlineBanner').classList.toggle('show', !navigator.onLine);
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            document.getElementById('installBanner').classList.add('show');
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById('installBanner').classList.remove('show');
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Service Worker kaydı başarısız:', err);
+                });
+            });
+        }
+
+        // ─── Init ─────────────────────────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+            const savedHedef = localStorage.getItem('hedefGunluk');
+            if (savedHedef) document.getElementById('hedefGunlukInput').value = savedHedef;
+
+            loadFromStorage();
+            renderNamaz();
+            updateOrucDisplay();
+            renderLog();
+            renderLastActions();
+            updateHeaderStats();
+            updateOnlineStatus();
+
+            const now = new Date();
+            document.getElementById('cizelgeTarih').textContent = now.toLocaleDateString('tr-TR', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        });
+    </script>
+</body>
+
+</html>
